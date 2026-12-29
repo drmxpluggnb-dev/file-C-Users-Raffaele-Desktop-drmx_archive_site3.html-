@@ -1,0 +1,682 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d13">
+<title>DRMX ARCHIVE — Digital Sound Library</title>
+
+<style>
+:root {
+  --bg:#090d13;
+  --line:#35506a;
+  --cyan:#83d9ff;
+  --muted:#8ba3b8;
+  --white:#eaf5ff;
+  --green:#9cffb1;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:radial-gradient(ellipse at 50% -20%,#19334a 0,#0b121c 42%,#070a0f 100%);
+  color:var(--white);
+  font:14px/1.5 "Segoe UI",Tahoma,Arial,sans-serif;
+  min-height:100vh;
+}
+
+button,input,textarea { font:inherit; }
+button { cursor:pointer;color:inherit; }
+
+.scanlines:after {
+  content:"";
+  pointer-events:none;
+  position:fixed;
+  inset:0;
+  background:repeating-linear-gradient(0deg,#fff000 0 1px,transparent 1px 4px);
+  opacity:.025;
+  z-index:20;
+}
+
+#boot {
+  position:fixed;
+  inset:0;
+  background:#05080d;
+  display:grid;
+  place-items:center;
+  z-index:50;
+  padding:24px;
+}
+
+.bootbox {
+  width:min(560px,100%);
+  border:1px solid #45617b;
+  background:#0d1620;
+  padding:28px;
+}
+
+.kicker,.mono {
+  font-family:Consolas,"Courier New",monospace;
+  letter-spacing:.08em;
+}
+
+.kicker { color:var(--cyan);font-size:11px; }
+
+.bootlogo {
+  font-size:clamp(34px,8vw,64px);
+  font-weight:800;
+  letter-spacing:-.07em;
+  margin:10px 0 0;
+}
+
+.bootline { color:#9cb4c8;margin:2px 0 24px; }
+
+.progress {
+  height:7px;
+  background:#1a2938;
+  border:1px solid #36506a;
+  overflow:hidden;
+}
+
+.progress span {
+  display:block;
+  width:0;
+  height:100%;
+  background:linear-gradient(90deg,#4b9fc9,var(--cyan));
+  animation:load 1.6s ease forwards;
+}
+
+@keyframes load { to { width:100%; } }
+
+.primary,.smallbtn {
+  border:1px solid #5783a2;
+  background:linear-gradient(#24445d,#142a3b);
+  padding:11px 16px;
+  color:#dff5ff;
+}
+
+.primary:hover,.smallbtn:hover {
+  border-color:var(--cyan);
+  background:#244c68;
+}
+
+#desktop {
+  display:none;
+  max-width:1180px;
+  margin:auto;
+  padding:26px 22px 60px;
+}
+
+.topbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  border:1px solid var(--line);
+  background:#0d1722e8;
+  padding:10px 14px;
+}
+
+.brand { font-weight:800;letter-spacing:.12em; }
+.brand span { color:var(--cyan); }
+.status { font:11px Consolas,monospace;color:var(--green); }
+
+.hero {
+  padding:52px 10px 35px;
+  display:grid;
+  grid-template-columns:1.3fr .7fr;
+  gap:30px;
+  align-items:center;
+}
+
+h1 {
+  font-size:clamp(40px,7vw,76px);
+  line-height:.94;
+  letter-spacing:-.07em;
+  margin:12px 0 18px;
+}
+
+.hero p { color:#a7bacb;max-width:560px;font-size:15px; }
+
+.hero-card {
+  border:1px solid var(--line);
+  background:linear-gradient(145deg,#172b3e,#0c141e);
+  padding:20px;
+  transform:rotate(1deg);
+}
+
+.screen {
+  border:1px solid #42627c;
+  background:#07101a;
+  padding:15px;
+  min-height:155px;
+}
+
+.screen .big {
+  font:700 25px Consolas,monospace;
+  color:var(--cyan);
+  margin:8px 0;
+}
+
+.screen small { color:#7795ad; }
+
+.section-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  gap:12px;
+  margin:26px 0 14px;
+  border-bottom:1px solid #263d52;
+  padding-bottom:10px;
+}
+
+h2 { font-size:20px;margin:0;letter-spacing:-.03em; }
+.sub { color:var(--muted);font:11px Consolas,monospace; }
+
+.desktop-grid,.beats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+}
+
+.tile {
+  border:1px solid var(--line);
+  background:linear-gradient(145deg,#142333,#0c141e);
+  padding:17px;
+  text-align:left;
+  min-height:120px;
+}
+
+.tile .ico { font-size:24px;display:block;margin-bottom:12px; }
+.tile b { display:block;font:13px Consolas,monospace; }
+.tile small { color:var(--muted); }
+
+.beat {
+  border:1px solid var(--line);
+  background:#0d1722;
+  overflow:hidden;
+}
+
+.cover {
+  height:145px;
+  background:linear-gradient(135deg,#1d4960,#101927 55%,#26364b);
+  display:grid;
+  place-items:center;
+  position:relative;
+  overflow:hidden;
+}
+
+.cover img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.cover span {
+  font:700 34px Consolas,monospace;
+  color:#d8f4ff;
+}
+
+.beatbody { padding:15px; }
+.beat h3 { margin:0 0 4px;font-size:16px; }
+
+.titlebtn {
+  border:0;
+  background:none;
+  padding:0;
+  text-align:left;
+  font:inherit;
+  color:inherit;
+}
+
+.beat p { color:var(--muted);font-size:12px; }
+
+.meta {
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+
+.tag {
+  border:1px solid #2d4b63;
+  background:#132333;
+  color:#b9d8ec;
+  padding:3px 7px;
+  font:10px Consolas,monospace;
+}
+
+.actions { display:flex;gap:8px;flex-wrap:wrap; }
+.smallbtn { font-size:11px;padding:8px 10px; }
+.secondary { background:transparent;border:1px solid #344d63;color:#bad0e0; }
+
+.window {
+  display:none;
+  position:fixed;
+  z-index:30;
+  inset:0;
+  background:#03070bc9;
+  place-items:center;
+  padding:18px;
+}
+
+.window.open { display:grid; }
+
+.winbox {
+  width:min(680px,100%);
+  max-height:88vh;
+  overflow:auto;
+  border:1px solid #5b7f9c;
+  background:#0d1722;
+}
+
+.winhead {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:linear-gradient(#27445c,#142a3b);
+  padding:9px 13px;
+  font:12px Consolas,monospace;
+}
+
+.close {
+  background:transparent;
+  border:1px solid #7691a6;
+  width:27px;
+  height:24px;
+}
+
+.wincontent { padding:22px; }
+.wincontent h2 { font-size:26px;margin:0 0 8px; }
+.wincontent p { color:#a8bac9; }
+
+.formrow { display:grid;gap:6px;margin:12px 0; }
+.formrow label { font:11px Consolas,monospace;color:var(--cyan); }
+
+input,textarea {
+  width:100%;
+  background:#07101a;
+  border:1px solid #34516a;
+  padding:11px;
+  color:white;
+}
+
+textarea { min-height:100px;resize:vertical; }
+
+.footer {
+  margin-top:42px;
+  padding:16px 0;
+  border-top:1px solid #263d52;
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  color:#71899d;
+  font:10px Consolas,monospace;
+}
+
+.note { font-size:11px;color:#7892a7;margin-top:12px; }
+
+@media(max-width:760px) {
+  #desktop { padding:14px; }
+  .hero { grid-template-columns:1fr;padding-top:36px; }
+  .hero-card { transform:none; }
+  .beats,.desktop-grid { grid-template-columns:1fr 1fr; }
+}
+
+@media(max-width:480px) {
+  .beats { grid-template-columns:1fr; }
+  .desktop-grid { grid-template-columns:1fr 1fr; }
+  .topbar { align-items:flex-start;flex-direction:column; }
+  .hero { gap:18px; }
+}
+</style>
+</head>
+
+<body class="scanlines">
+
+<div id="boot">
+  <div class="bootbox">
+    <div class="kicker">DRMX ARCHIVE // SYSTEM INITIALIZATION</div>
+    <div class="bootlogo">DRMX<span style="color:#83d9ff">.</span></div>
+    <div class="bootline mono">DIGITAL SOUND LIBRARY · VERSION 2.007</div>
+    <div class="progress"><span></span></div>
+    <p class="mono" style="font-size:10px;color:#7892a7;margin:12px 0 22px">
+      LOADING AUDIO FILES... CONNECTING TO ARCHIVE...
+    </p>
+    <button class="primary" id="enter">ENTER ARCHIVE ↗</button>
+  </div>
+</div>
+
+<main id="desktop">
+
+<header class="topbar">
+  <div class="brand">DRMX <span>ARCHIVE</span></div>
+  <div class="status">● SYSTEM ONLINE <span id="clock"></span></div>
+</header>
+
+<section class="hero">
+  <div>
+    <div class="kicker">WELCOME // YOU ARE CONNECTED</div>
+    <h1>WELCOME TO<br>DRMX ARCHIVE.</h1>
+    <p>A curated collection of sounds, ideas and instrumentals. Explore the archive, find a sound that fits, and let's build something.</p>
+    <button class="primary" onclick="document.getElementById('library').scrollIntoView({behavior:'smooth'})">
+      BROWSE THE ARCHIVE ↓
+    </button>
+  </div>
+
+  <div class="hero-card">
+    <div class="screen">
+      <small class="mono">CURRENT DIRECTORY: /DRMX/ARCHIVE</small>
+      <div class="big">SOUND_001</div>
+      <div class="mono" style="font-size:11px;color:#9bbbd0">STATUS: READY TO EXPLORE</div>
+      <div style="height:1px;background:#29445a;margin:15px 0"></div>
+      <small class="mono">INDEPENDENT PRODUCER · TRAP / R&B</small>
+    </div>
+    <div class="mono" style="font-size:10px;color:#7892a7;margin-top:12px">
+      LAST UPDATE: 12.29.2007 // BUILD 001
+    </div>
+  </div>
+</section>
+
+<div class="section-head">
+  <div>
+    <div class="kicker">DESKTOP / SHORTCUTS</div>
+    <h2>Explore the system</h2>
+  </div>
+  <div class="sub">SELECT A DIRECTORY</div>
+</div>
+
+<div class="desktop-grid">
+  <button class="tile" onclick="openWindow('about')">
+    <span class="ico">▣</span>
+    <b>ABOUT_ME.txt</b>
+    <small>Producer profile & sound</small>
+  </button>
+
+  <button class="tile" onclick="document.getElementById('library').scrollIntoView({behavior:'smooth'})">
+    <span class="ico">▤</span>
+    <b>BEAT_LIBRARY/</b>
+    <small>Browse available files</small>
+  </button>
+
+  <button class="tile" onclick="openWindow('contact')">
+    <span class="ico">✉</span>
+    <b>CONTACT.exe</b>
+    <small>Start a conversation</small>
+  </button>
+</div>
+
+<section id="library">
+  <div class="section-head">
+    <div>
+      <div class="kicker">DIRECTORY // 001–003</div>
+      <h2>Beat library</h2>
+    </div>
+    <div class="sub">3 FILES FOUND</div>
+  </div>
+
+  <div class="beats" id="beats"></div>
+  <p class="note">DRMX ARCHIVE // AUDIO LIBRARY</p>
+</section>
+
+<footer class="footer">
+  <span>DRMX ARCHIVE © 2026 // ALL FILES RESERVED</span>
+  <span>DESIGNED FOR ARTISTS, BUILT FOR SOUND.</span>
+</footer>
+
+</main>
+
+<div class="window" id="about">
+  <div class="winbox">
+    <div class="winhead">
+      <span>ABOUT_ME.txt — NOTEPAD</span>
+      <button class="close" onclick="closeWindow('about')">×</button>
+    </div>
+    <div class="wincontent">
+      <div class="kicker">FILE INFORMATION // PRODUCER PROFILE</div>
+      <h2>Behind the archive.</h2>
+      <p>I'm DRMX, an independent producer creating instrumentals for artists looking for their own sound.</p>
+      <p>My production blends modern trap, melodic elements and atmospheric textures, with a focus on sound selection, emotion and distinctive melodies.</p>
+      <p>This archive is a collection of sounds, ideas and instrumentals made to inspire the next generation of artists.</p>
+      <p class="mono" style="color:#83d9ff">[ SOUND IS EVERYTHING. ]</p>
+    </div>
+  </div>
+</div>
+
+<div class="window" id="contact">
+  <div class="winbox">
+    <div class="winhead">
+      <span>CONTACT.exe — NEW MESSAGE</span>
+      <button class="close" onclick="closeWindow('contact')">×</button>
+    </div>
+    <div class="wincontent">
+      <div class="kicker">TRANSMISSION // ARTIST INQUIRY</div>
+      <h2>Let's make something.</h2>
+      <p>Interested in a beat or a collaboration? Send a message.</p>
+
+      <form id="contactForm">
+        <div class="formrow">
+          <label for="artist">ARTIST NAME</label>
+          <input id="artist" required placeholder="Your artist name">
+        </div>
+
+        <div class="formrow">
+          <label for="email">EMAIL ADDRESS</label>
+          <input id="email" type="email" required placeholder="you@email.com">
+        </div>
+
+        <div class="formrow">
+          <label for="message">MESSAGE</label>
+          <textarea id="message" required placeholder="Tell me what you're looking for..."></textarea>
+        </div>
+
+        <button class="primary">PREPARE MESSAGE ↗</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="window" id="details">
+  <div class="winbox">
+    <div class="winhead">
+      <span id="detailFile">FILE_INFO.exe</span>
+      <button class="close" onclick="closeWindow('details')">×</button>
+    </div>
+    <div class="wincontent" id="detailContent"></div>
+  </div>
+</div>
+
+<script>
+const beats = [
+  {
+    id:'001',
+    title:'PROTECT YOUR POWER',
+    genre:'MELODIC TRAP',
+    bpm:'150',
+    key:'F MIN',
+    desc:'A late-night melodic trap instrumental with space for expressive vocals.',
+    symbol:'ND',
+    url:'#',
+    cover:'drmx_assets/images/cover-1.jpg',
+    audio:'drmx_assets/audio/protect-your-power.mp3'
+  },
+  {
+    id:'002',
+    title:'AFTER A LONG TIME',
+    genre:'TRAP / R&B',
+    bpm:'100',
+    key:'A# MIN',
+    desc:'Warm textures, atmospheric chords and a clean pocket for vocals.',
+    symbol:'BS',
+    url:'#',
+    cover:'drmx_assets/images/cover-2.jpg',
+    audio:'drmx_assets/audio/after-a-long-time.mp3'
+  },
+  {
+    id:'003',
+    title:'AFTER HOURS',
+    genre:'DARK TRAP',
+    bpm:'150',
+    key:'A MIN',
+    desc:'A darker, energetic instrumental built around a memorable melody.',
+    symbol:'AH',
+    url:'#',
+    cover:'drmx_assets/images/cover-3.jpg',
+    audio:'drmx_assets/audio/after-hours.mp3'
+  }
+];
+
+const beatsEl = document.getElementById('beats');
+
+function renderBeats() {
+  beatsEl.innerHTML = beats.map(b => `
+    <article class="beat">
+      <div class="cover">
+        ${b.cover
+          ? `<img src="${b.cover}" alt="${b.title} cover">`
+          : `<span>${b.symbol}</span>`
+        }
+      </div>
+
+      <div class="beatbody">
+        <h3>
+          <button class="titlebtn" onclick="showBeat('${b.id}')">
+            ${b.title}
+          </button>
+        </h3>
+
+        <p>${b.desc}</p>
+
+        <div class="meta">
+          <span class="tag">${b.genre}</span>
+          <span class="tag">${b.bpm} BPM</span>
+          <span class="tag">${b.key}</span>
+        </div>
+
+        <div class="actions">
+          <button class="smallbtn" onclick="showBeat('${b.id}')">
+            VIEW FILE ↗
+          </button>
+
+          <button class="smallbtn secondary" onclick="inquire('${b.title}')">
+            I'M INTERESTED
+          </button>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+function showBeat(id) {
+  const b = beats.find(x => x.id === id);
+
+  if (!b) return;
+
+  document.getElementById('detailFile').textContent =
+    `${b.id}_${b.title.replaceAll(' ', '_')}.dat`;
+
+  document.getElementById('detailContent').innerHTML = `
+    <div class="kicker">AUDIO FILE // ${b.id}</div>
+    <h2>${b.title}</h2>
+
+    <img src="${b.cover}" alt="${b.title} cover"
+      style="width:100%;max-width:320px;aspect-ratio:1/1;object-fit:cover;border:1px solid #34516a;margin:12px 0;">
+
+    <p>${b.desc}</p>
+
+    <div class="meta">
+      <span class="tag">${b.genre}</span>
+      <span class="tag">${b.bpm} BPM</span>
+      <span class="tag">${b.key}</span>
+    </div>
+
+    <div style="border:1px solid #34516a;background:#07101a;padding:15px;margin:18px 0">
+      <div class="mono" style="font-size:11px;color:#83d9ff;margin-bottom:12px">
+        AUDIO PREVIEW // ${b.id}
+      </div>
+
+      <audio controls preload="metadata" style="width:100%">
+        <source src="${b.audio}" type="audio/mpeg">
+        Your browser does not support audio.
+      </audio>
+    </div>
+
+    <div class="actions">
+      <a class="smallbtn" href="${b.url}" target="_blank" rel="noopener"
+        style="text-decoration:none">LISTEN / BUY ON BEATSTARS ↗</a>
+
+      <button class="smallbtn secondary" onclick="inquire('${b.title}')">
+        INQUIRE ABOUT THIS BEAT
+      </button>
+    </div>
+
+    <p class="note">DRMX ARCHIVE // AUDIO PLAYER</p>
+  `;
+
+  openWindow('details');
+}
+
+function openWindow(id) {
+  document.getElementById(id).classList.add('open');
+}
+
+function closeWindow(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function inquire(title) {
+  closeWindow('details');
+  openWindow('contact');
+
+  document.getElementById('message').value =
+    `I'm interested in "${title}". Please send me more information.`;
+}
+
+document.querySelectorAll('.window').forEach(w => {
+  w.addEventListener('click', e => {
+    if (e.target === w) {
+      w.classList.remove('open');
+    }
+  });
+});
+
+document.getElementById('enter').addEventListener('click', () => {
+  document.getElementById('boot').style.display = 'none';
+  document.getElementById('desktop').style.display = 'block';
+});
+
+document.getElementById('contactForm').addEventListener('submit', e => {
+  e.preventDefault();
+
+  const subject = encodeURIComponent('DRMX ARCHIVE — Beat inquiry');
+
+  const body = encodeURIComponent(
+    `Artist: ${document.getElementById('artist').value}
+Email: ${document.getElementById('email').value}
+
+${document.getElementById('message').value}`
+  );
+
+  window.location.href =
+    `mailto:YOUR_EMAIL@example.com?subject=${subject}&body=${body}`;
+});
+
+function tick() {
+  document.getElementById('clock').textContent =
+    ' // ' + new Date().toLocaleTimeString([], {
+      hour:'2-digit',
+      minute:'2-digit'
+    });
+}
+
+tick();
+setInterval(tick, 30000);
+
+renderBeats();
+</script>
+
+</body>
+</html>
